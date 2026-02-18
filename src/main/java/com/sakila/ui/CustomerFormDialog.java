@@ -26,7 +26,7 @@ public class CustomerFormDialog extends Dialog<Customer> {
         TextField countryField = new TextField();
         TextField postalField = new TextField();
         ComboBox<Integer> storeCombo = new ComboBox<>();
-        storeCombo.getItems().addAll(1, 2);
+        storeCombo.getItems().addAll(1, 2, 3, 4, 5);
         storeCombo.setValue(1);
 
         int row = 0;

@@ -16,7 +16,7 @@ public class DashboardDao {
         stats.setTotalRevenue(queryScalarDecimal("SELECT SUM(amount) FROM payment"));
         stats.setTotalInventory(queryScalarInt("SELECT COUNT(*) FROM inventory"));
         stats.setOverdueRentalCount(queryScalarInt(
-                "SELECT COUNT(*) FROM rental WHERE return_date IS NULL AND rental_date < DATE_SUB(NOW(), INTERVAL 7 DAY)"));
+                "SELECT COUNT(*) FROM rental WHERE returned_date IS NULL AND rental_date < DATE_SUB(NOW(), INTERVAL 7 DAY)"));
         stats.setRevenueByCategory(loadRevenueByCategory());
         stats.setFilmsByRating(loadFilmsByRating());
         stats.setMostRentedFilms(loadMostRentedFilms());
@@ -99,7 +99,7 @@ public class DashboardDao {
 
     private static Map<String, BigDecimal> loadRevenueByStore() throws SQLException {
         Map<String, BigDecimal> map = new LinkedHashMap<>();
-        String sql = "SELECT CONCAT('Store ', s.store_id, ' (', ci.city, ')') AS store_label, "
+        String sql = "SELECT CONCAT('Store ', s.store_id, ' (', ci.name, ')') AS store_label, "
                 + "SUM(p.amount) AS total "
                 + "FROM payment p "
                 + "JOIN staff st ON p.staff_id = st.staff_id "
@@ -143,7 +143,7 @@ public class DashboardDao {
                 + "JOIN customer c ON r.customer_id = c.customer_id "
                 + "JOIN inventory i ON r.inventory_id = i.inventory_id "
                 + "JOIN film f ON i.film_id = f.film_id "
-                + "WHERE r.return_date IS NULL AND r.rental_date < DATE_SUB(NOW(), INTERVAL 7 DAY) "
+                + "WHERE r.returned_date IS NULL AND r.rental_date < DATE_SUB(NOW(), INTERVAL 7 DAY) "
                 + "ORDER BY r.rental_date LIMIT 20";
         try (Connection c = Database.getConnection();
              Statement st = c.createStatement();
@@ -164,7 +164,7 @@ public class DashboardDao {
                 + "FROM store s "
                 + "JOIN inventory i ON s.store_id = i.store_id "
                 + "LEFT JOIN (SELECT inventory_id, rental_id, return_date FROM rental "
-                + "  WHERE return_date IS NULL) r ON i.inventory_id = r.inventory_id "
+                + "  WHERE returned_date IS NULL) r ON i.inventory_id = r.inventory_id "
                 + "GROUP BY s.store_id ORDER BY s.store_id";
         try (Connection c = Database.getConnection();
              Statement st = c.createStatement();

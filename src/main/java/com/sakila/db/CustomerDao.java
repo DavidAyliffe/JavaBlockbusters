@@ -12,7 +12,7 @@ public class CustomerDao {
         List<Customer> list = new ArrayList<>();
         String sql = "SELECT c.customer_id, c.store_id, c.first_name, c.last_name, c.email, "
                 + "c.active, a.phone, a.address, a.district, a.postal_code, "
-                + "ci.city, co.country "
+                + "ci.name as city_name, co.name as country_name "
                 + "FROM customer c "
                 + "JOIN address a ON c.address_id = a.address_id "
                 + "JOIN city ci ON a.city_id = ci.city_id "
@@ -36,7 +36,7 @@ public class CustomerDao {
                 int cityId = findOrCreateCity(conn, cust.getCity(), countryId);
                 int addressId = insertAddress(conn, cust, cityId);
 
-                String sql = "INSERT INTO customer (store_id, first_name, last_name, email, address_id, active, create_date) "
+                String sql = "INSERT INTO customer (store_id, first_name, last_name, email, address_id, active, created_date) "
                         + "VALUES (?, ?, ?, ?, ?, ?, NOW())";
                 try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setInt(1, cust.getStoreId());
@@ -87,7 +87,7 @@ public class CustomerDao {
     }
 
     private static int findOrCreateCity(Connection conn, String cityName, int countryId) throws SQLException {
-        String find = "SELECT city_id FROM city WHERE city = ? AND country_id = ?";
+        String find = "SELECT city_id FROM city WHERE name = ? AND country_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(find)) {
             ps.setString(1, cityName);
             ps.setInt(2, countryId);
@@ -95,7 +95,7 @@ public class CustomerDao {
                 if (rs.next()) return rs.getInt(1);
             }
         }
-        String ins = "INSERT INTO city (city, country_id, last_update) VALUES (?, ?, NOW())";
+        String ins = "INSERT INTO city (name, country_id, last_update) VALUES (?, ?, NOW())";
         try (PreparedStatement ps = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, cityName);
             ps.setInt(2, countryId);
@@ -136,8 +136,8 @@ public class CustomerDao {
         c.setAddress(rs.getString("address"));
         c.setDistrict(rs.getString("district"));
         c.setPostalCode(rs.getString("postal_code"));
-        c.setCity(rs.getString("city"));
-        c.setCountry(rs.getString("country"));
+        c.setCity(rs.getString("city_name"));
+        c.setCountry(rs.getString("country_name"));
         return c;
     }
 }

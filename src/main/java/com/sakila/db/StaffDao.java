@@ -12,7 +12,7 @@ public class StaffDao {
         List<Staff> list = new ArrayList<>();
         String sql = "SELECT s.staff_id, s.first_name, s.last_name, s.email, s.store_id, "
                 + "s.username, s.active, a.phone, a.address, a.district, a.postal_code, "
-                + "ci.city, co.country "
+                + "ci.name as city, co.name as country "
                 + "FROM staff s "
                 + "JOIN address a ON s.address_id = a.address_id "
                 + "JOIN city ci ON a.city_id = ci.city_id "
@@ -71,14 +71,14 @@ public class StaffDao {
     }
 
     private static int findOrCreateCountry(Connection conn, String countryName) throws SQLException {
-        String find = "SELECT country_id FROM country WHERE country = ?";
+        String find = "SELECT country_id FROM country WHERE name = ?";
         try (PreparedStatement ps = conn.prepareStatement(find)) {
             ps.setString(1, countryName);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return rs.getInt(1);
             }
         }
-        String ins = "INSERT INTO country (country, last_update) VALUES (?, NOW())";
+        String ins = "INSERT INTO country (name, last_update) VALUES (?, NOW())";
         try (PreparedStatement ps = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, countryName);
             ps.executeUpdate();
